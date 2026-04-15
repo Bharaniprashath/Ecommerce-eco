@@ -1,11 +1,32 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { productAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { PackageIcon, LeafIcon, FactoryIcon } from '../components/Icons';
 import './AdminProductsPage.css';
+
+/* ── Material emission factors (mirrors backend) ── */
+const MATERIALS = [
+    { key: 'PLASTIC', label: 'Plastic', factor: 6.0 },
+    { key: 'ORGANIC_COTTON', label: 'Organic Cotton', factor: 2.3 },
+    { key: 'RECYCLED_STEEL', label: 'Recycled Steel', factor: 1.9 },
+    { key: 'BAMBOO', label: 'Bamboo', factor: 0.5 },
+    { key: 'WOOD', label: 'Wood', factor: 0.8 },
+];
+const PACKAGING_BASELINE = 0.2;
+
+/** Live client-side carbon preview: C = (w × e) + 0.2 */
+function calcCarbonPreview(weight, material) {
+    const w = parseFloat(weight);
+    if (!w || w <= 0 || !material) return null;
+    const mat = MATERIALS.find(m => m.key === material);
+    const factor = mat ? mat.factor : 3.0;
+    return Math.round(((w * factor) + PACKAGING_BASELINE) * 100) / 100;
+}
 
 const emptyForm = {
     name: '', description: '', price: '', imageUrl: '',
-    category: 'Clothing', ecoRating: 3, carbonFootprintKg: '',
+    category: 'Clothing', ecoRating: 3,
+    weight: '', material: 'ORGANIC_COTTON',
     isEcoFriendly: false, stock: 100,
 };
 
@@ -16,10 +37,17 @@ export default function AdminProductsPage() {
     const [showForm, setShowForm] = useState(false);
     const [editingId, setEditingId] = useState(null);
     const [form, setForm] = useState(emptyForm);
+    const [imageFile, setImageFile] = useState(null);
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState('');
 
     const categories = ['Clothing', 'Home', 'Personal Care', 'Electronics', 'Food & Drink'];
+
+    /* Live carbon preview */
+    const carbonPreview = useMemo(
+        () => calcCarbonPreview(form.weight, form.material),
+        [form.weight, form.material]
+    );
 
     const fetchProducts = () => {
         setLoading(true);
@@ -35,6 +63,7 @@ export default function AdminProductsPage() {
     const openCreate = () => {
         setEditingId(null);
         setForm(emptyForm);
+        setImageFile(null);
         setShowForm(true);
         setMessage('');
     };
@@ -44,9 +73,10 @@ export default function AdminProductsPage() {
         setForm({
             name: p.name, description: p.description, price: p.price,
             imageUrl: p.imageUrl, category: p.category, ecoRating: p.ecoRating,
-            carbonFootprintKg: p.carbonFootprintKg, isEcoFriendly: p.isEcoFriendly,
-            stock: p.stock,
+            weight: p.weight || '', material: p.material || 'ORGANIC_COTTON',
+            isEcoFriendly: p.isEcoFriendly, stock: p.stock,
         });
+        setImageFile(null);
         setShowForm(true);
         setMessage('');
     };
@@ -58,15 +88,24 @@ export default function AdminProductsPage() {
             const payload = {
                 ...form,
                 price: parseFloat(form.price),
-                carbonFootprintKg: parseFloat(form.carbonFootprintKg),
                 ecoRating: parseInt(form.ecoRating),
                 stock: parseInt(form.stock),
+                weight: form.weight ? parseFloat(form.weight) : null,
+                material: form.material || null,
+                // carbonFootprintKg is calculated on the backend from weight + material
             };
+            
+            const formData = new FormData();
+            formData.append('product', new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+            if (imageFile) {
+                formData.append('image', imageFile);
+            }
+
             if (editingId) {
-                await productAPI.update(editingId, payload);
+                await productAPI.update(editingId, formData);
                 setMessage('✅ Product updated!');
             } else {
-                await productAPI.create(payload);
+                await productAPI.create(formData);
                 setMessage('✅ Product created!');
             }
             setShowForm(false);
@@ -93,7 +132,7 @@ export default function AdminProductsPage() {
         <div className="page admin-page">
             <div className="container">
                 <div className="page-header">
-                    <h1>📦 Product Management</h1>
+                    <h1><PackageIcon size={28} style={{ marginRight: '10px' }} /> Product Management</h1>
                     <p>Create, edit, and manage your product catalog</p>
                 </div>
 
@@ -105,7 +144,7 @@ export default function AdminProductsPage() {
 
                 <div className="admin-toolbar">
                     <span className="admin-count">{products.length} products</span>
-                    {user?.role !== 'ADMIN' && (
+                    {user?.role === 'SELLER' && (
                         <button className="btn btn-primary" onClick={openCreate}>+ Add Product</button>
                     )}
                 </div>
@@ -139,7 +178,7 @@ export default function AdminProductsPage() {
 
                                 <div className="form-row">
                                     <div className="form-group">
-                                        <label>Price ($) *</label>
+                                        <label>Price (₹) *</label>
                                         <input className="form-input" type="number" step="0.01" min="0"
                                             value={form.price} onChange={e => handleChange('price', e.target.value)} required />
                                     </div>
@@ -151,32 +190,64 @@ export default function AdminProductsPage() {
                                 </div>
 
                                 <div className="form-group">
-                                    <label>Image URL</label>
-                                    <input className="form-input" type="url" value={form.imageUrl}
-                                        onChange={e => handleChange('imageUrl', e.target.value)}
-                                        placeholder="https://images.unsplash.com/..." />
+                                    <label>Product Image Upload</label>
+                                    <input className="form-input" type="file" accept="image/*"
+                                        onChange={e => setImageFile(e.target.files[0])} />
+                                    {form.imageUrl && !imageFile && (
+                                        <p style={{fontSize: '0.85rem', marginTop: '4px', color: 'var(--emerald-400)'}}>Current image URL: {form.imageUrl}</p>
+                                    )}
                                 </div>
 
-                                <div className="form-row">
-                                    <div className="form-group">
-                                        <label>Carbon Footprint (kg CO₂) *</label>
-                                        <input className="form-input" type="number" step="0.1" min="0"
-                                            value={form.carbonFootprintKg}
-                                            onChange={e => handleChange('carbonFootprintKg', e.target.value)} required />
+                                {/* ── Carbon Footprint Calculator ── */}
+                                <div className="carbon-calc-section">
+                                    <h3 style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+                                        <FactoryIcon size={20} /> Carbon Footprint Calculator
+                                    </h3>
+                                    <p style={{ fontSize: '0.85rem', color: 'var(--gray-500)', marginBottom: '12px' }}>
+                                        Enter the product weight and material — the carbon footprint is calculated automatically using: <strong>C = (weight × emission factor) + 0.2</strong>
+                                    </p>
+                                    <div className="form-row">
+                                        <div className="form-group">
+                                            <label>Weight (kg) *</label>
+                                            <input className="form-input" type="number" step="0.01" min="0"
+                                                placeholder="e.g. 0.5"
+                                                value={form.weight}
+                                                onChange={e => handleChange('weight', e.target.value)} required />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Material *</label>
+                                            <select className="form-input" value={form.material}
+                                                onChange={e => handleChange('material', e.target.value)}>
+                                                {MATERIALS.map(m => (
+                                                    <option key={m.key} value={m.key}>
+                                                        {m.label} (×{m.factor} kg CO₂/kg)
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
                                     </div>
-                                    <div className="form-group">
-                                        <label>Eco Rating (1-5)</label>
-                                        <input className="form-input" type="number" min="1" max="5"
-                                            value={form.ecoRating}
-                                            onChange={e => handleChange('ecoRating', e.target.value)} />
-                                    </div>
+                                    {/* Live carbon preview */}
+                                    {carbonPreview !== null && (
+                                        <div className="carbon-preview">
+                                            <FactoryIcon size={18} />
+                                            <span>Estimated Carbon Footprint: </span>
+                                            <strong>{carbonPreview} kg CO₂</strong>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Eco Rating (1-5)</label>
+                                    <input className="form-input" type="number" min="1" max="5"
+                                        value={form.ecoRating}
+                                        onChange={e => handleChange('ecoRating', e.target.value)} />
                                 </div>
 
                                 <div className="form-group eco-check">
                                     <label>
                                         <input type="checkbox" checked={form.isEcoFriendly}
                                             onChange={e => handleChange('isEcoFriendly', e.target.checked)} />
-                                        🌿 Mark as Eco-Friendly
+                                        <LeafIcon size={16} style={{ marginLeft: '8px', marginRight: '4px' }} /> Mark as Eco-Friendly
                                     </label>
                                 </div>
 
@@ -205,9 +276,10 @@ export default function AdminProductsPage() {
                                     <th>Category</th>
                                     <th>Price</th>
                                     <th>CO₂ (kg)</th>
+                                    <th>Material</th>
                                     <th>Eco</th>
                                     <th>Stock</th>
-                                    {user?.role !== 'ADMIN' && <th>Actions</th>}
+                                    <th>Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -220,26 +292,27 @@ export default function AdminProductsPage() {
                                             </div>
                                         </td>
                                         <td>{p.category}</td>
-                                        <td>${p.price.toFixed(2)}</td>
+                                        <td>₹{p.price.toFixed(2)}</td>
                                         <td>
                                             <span className={`badge ${p.carbonFootprintKg < 3 ? 'badge-eco' : 'badge-carbon'}`}>
                                                 {p.carbonFootprintKg}
                                             </span>
                                         </td>
-                                        <td>{p.isEcoFriendly ? '🌿' : '—'}</td>
+                                        <td>{p.material || '—'}</td>
+                                        <td>{p.isEcoFriendly ? <LeafIcon size={18} style={{ color: '#10b981' }} /> : '—'}</td>
                                         <td>{p.stock}</td>
-                                        {user?.role !== 'ADMIN' && (
-                                            <td>
-                                                <div className="admin-actions">
+                                        <td>
+                                            <div className="admin-actions">
+                                                {user?.role === 'SELLER' && (
                                                     <button className="btn btn-sm btn-secondary" onClick={() => openEdit(p)}>
                                                         Edit
                                                     </button>
-                                                    <button className="btn btn-sm btn-danger" onClick={() => handleDelete(p.id)}>
-                                                        Delete
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        )}
+                                                )}
+                                                <button className="btn btn-sm btn-danger" onClick={() => handleDelete(p.id)}>
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>

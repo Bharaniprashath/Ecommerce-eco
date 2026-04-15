@@ -1,17 +1,25 @@
+/* ═══════════════════════════════════════════
+   Product Detail – Dark Layout
+   ═══════════════════════════════════════════ */
+
 .detail-page {
     padding-bottom: 60px;
 }
 
 .back-link {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     margin: 20px 0;
-    color: var(--green-700);
+    color: var(--emerald-400);
     font-weight: 600;
     font-size: 0.95rem;
+    transition: all 0.2s;
 }
 
 .back-link:hover {
-    text-decoration: underline;
+    color: var(--emerald-300);
+    transform: translateX(-4px);
 }
 
 .detail-grid {
@@ -24,6 +32,17 @@
 .detail-image {
     overflow: hidden;
     border-radius: var(--radius-md);
+    border: 1px solid var(--glass-border);
+    position: relative;
+}
+
+.detail-image::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(7, 7, 13, 0.3) 0%, transparent 30%);
+    pointer-events: none;
+    border-radius: var(--radius-md);
 }
 
 .detail-image img {
@@ -33,9 +52,11 @@
 }
 
 .detail-info h1 {
-    font-size: 1.8rem;
+    font-size: 1.9rem;
     font-weight: 800;
     margin: 8px 0 12px;
+    color: var(--gray-900);
+    letter-spacing: -0.02em;
 }
 
 .detail-ratings {
@@ -46,9 +67,12 @@
 }
 
 .detail-price {
-    font-size: 2rem;
+    font-size: 2.2rem;
     font-weight: 800;
-    color: var(--green-800);
+    background: var(--gradient-eco);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
     margin-bottom: 16px;
 }
 
@@ -60,8 +84,11 @@
 }
 
 .carbon-section {
-    padding: 20px;
+    padding: 24px;
     margin-bottom: 24px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
 }
 
 .carbon-section h3 {
@@ -80,7 +107,7 @@
 .carbon-num {
     font-size: 2rem;
     font-weight: 800;
-    color: var(--gray-800);
+    color: var(--gray-900);
 }
 
 .carbon-unit {
@@ -91,7 +118,7 @@
 .carbon-legend {
     display: flex;
     gap: 16px;
-    margin-top: 8px;
+    margin-top: 10px;
     font-size: 0.8rem;
     color: var(--gray-600);
 }
@@ -103,10 +130,15 @@
     margin-bottom: 16px;
 }
 
+.detail-actions .btn-primary {
+    padding: 14px 32px;
+    font-size: 1rem;
+}
+
 .added-msg {
     font-weight: 600;
     font-size: 0.9rem;
-    color: var(--green-700);
+    color: var(--emerald-400);
     animation: fadeIn 0.3s;
 }
 
@@ -115,11 +147,11 @@
     color: var(--gray-500);
 }
 
-/* Alternatives */
+/* ── Alternatives ── */
 .alternatives-section {
     margin-top: 60px;
     padding-top: 40px;
-    border-top: 1px solid var(--gray-200);
+    border-top: 1px solid var(--glass-border);
 }
 
 .alternatives-section h2 {
@@ -145,18 +177,27 @@
 
 .alt-card {
     overflow: hidden;
+    border: 1px solid var(--glass-border);
+    transition: all 0.4s var(--ease);
+}
+
+.alt-card:hover {
+    border-color: rgba(16, 185, 129, 0.25);
+    box-shadow: var(--shadow-glow-emerald);
+    transform: translateY(-4px);
 }
 
 .alt-img {
     height: 160px;
     overflow: hidden;
+    background: var(--bg-elevated);
 }
 
 .alt-img img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.3s;
+    transition: transform 0.4s var(--ease);
 }
 
 .alt-card:hover .alt-img img {
@@ -171,6 +212,7 @@
     font-size: 0.95rem;
     font-weight: 700;
     margin-bottom: 8px;
+    color: var(--gray-900);
 }
 
 .alt-meta {
@@ -184,8 +226,9 @@
     margin-top: 8px;
     font-size: 0.85rem;
     font-weight: 700;
-    color: var(--green-700);
-    background: var(--green-100);
+    color: var(--emerald-400);
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.15);
     padding: 4px 10px;
     border-radius: 20px;
     display: inline-block;
@@ -198,5 +241,13 @@
 
     .detail-image img {
         height: 280px;
+    }
+
+    .detail-info h1 {
+        font-size: 1.5rem;
+    }
+
+    .detail-price {
+        font-size: 1.8rem;
     }
 }

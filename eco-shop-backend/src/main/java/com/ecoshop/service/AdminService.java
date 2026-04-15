@@ -17,6 +17,7 @@ public class AdminService {
     private final ProductRepository productRepository;
     private final OrderRepository orderRepository;
     private final GreenCertificationRepository certRepository;
+    private final NotificationService notificationService;
 
     public List<Map<String, Object>> getAllUsers() {
         return userRepository.findAll().stream().map(u -> {
@@ -39,6 +40,10 @@ public class AdminService {
         boolean newValue = !(user.getIsVerified() != null && user.getIsVerified());
         user.setIsVerified(newValue);
         userRepository.save(user);
+        
+        String action = newValue ? "verified" : "unverified";
+        notificationService.createNotification(userId, "Your seller account has been " + action + " by an admin.", "SELLER_VERIFICATION");
+
         return Map.of("userId", userId, "isVerified", newValue);
     }
 
@@ -62,6 +67,16 @@ public class AdminService {
             productRepository.findById(cert.getProductId()).ifPresent(product -> {
                 product.setIsCertified(true);
                 productRepository.save(product);
+                
+                if (product.getSellerId() != null) {
+                    notificationService.createNotification(product.getSellerId(), "Your product '" + product.getName() + "' has been approved for green certification.", "PRODUCT_CERTIFICATION");
+                }
+            });
+        } else if ("REJECTED".equalsIgnoreCase(decision)) {
+            productRepository.findById(cert.getProductId()).ifPresent(product -> {
+                 if (product.getSellerId() != null) {
+                    notificationService.createNotification(product.getSellerId(), "Your product '" + product.getName() + "' certification was rejected. Notes: " + (notes != null ? notes : "None"), "PRODUCT_CERTIFICATION");
+                }
             });
         }
 

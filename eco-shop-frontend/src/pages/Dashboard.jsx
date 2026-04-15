@@ -4,6 +4,7 @@ import StatCard from '../components/StatCard';
 import CarbonTrendChart from '../components/CarbonTrendChart';
 import EcoBadges from '../components/EcoBadges';
 import TopProductsChart from '../components/TopProductsChart';
+import { SeedlingIcon, LeafIcon, BarChartIcon, TrendingDownIcon, AlertTriangleIcon } from '../components/Icons';
 import './Dashboard.css';
 
 const MOCK_STATS = {
@@ -69,11 +70,11 @@ export default function Dashboard() {
         <div className="page container dashboard animate-in">
             {/* Page Header */}
             <div className="page-header">
-                <h1>🌱 Carbon Insights Dashboard</h1>
+                <h1><SeedlingIcon size={28} style={{ marginRight: '10px' }} /> Carbon Insights Dashboard</h1>
                 <p>Track your environmental impact and eco achievements</p>
                 {usingMock && (
-                    <span style={{ fontSize: '0.85rem', color: 'var(--gray-500)', fontStyle: 'italic' }}>
-                        ⚠️ Showing sample data – place orders to see real stats
+                    <span style={{ fontSize: '0.85rem', color: 'var(--gray-500)', fontStyle: 'italic', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <AlertTriangleIcon size={14} /> Showing sample data – place orders to see real stats
                     </span>
                 )}
             </div>
@@ -81,19 +82,19 @@ export default function Dashboard() {
             {/* Summary Cards */}
             <div className="dashboard-cards">
                 <StatCard
-                    icon="🌿"
+                    icon={<LeafIcon size={24} />}
                     value={`${stats.totalCarbonSaved} kg`}
                     label="Total Carbon Saved"
                     color="#2d6a4f"
                 />
                 <StatCard
-                    icon="📊"
+                    icon={<BarChartIcon size={24} />}
                     value={`${stats.monthlyFootprint} kg`}
                     label="Monthly Carbon Footprint"
                     color="#e76f51"
                 />
                 <StatCard
-                    icon="📉"
+                    icon={<TrendingDownIcon size={24} />}
                     value={`${stats.monthlyCarbonSaved} kg`}
                     label="Monthly Carbon Saved"
                     color="#457b9d"

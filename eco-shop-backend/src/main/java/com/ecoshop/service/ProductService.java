@@ -5,7 +5,6 @@ import com.ecoshop.model.Product;
 import com.ecoshop.model.User;
 import com.ecoshop.repository.ProductRepository;
 import com.ecoshop.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
@@ -15,12 +14,22 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
 @RequiredArgsConstructor
 public class ProductService {
 
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
+
+    /**
+     * CarbonCalculatorService is injected here and called automatically
+     * inside createProduct() and updateProduct() to compute the carbon
+     * footprint from the product's weight and material before saving.
+     */
+    private final CarbonCalculatorService carbonCalculatorService;
 
     private Product populateSellerInfo(Product product) {
         if (product.getSellerId() != null) {
@@ -74,6 +83,10 @@ public class ProductService {
     }
 
     public Product createProduct(ProductRequest request, Long sellerId) {
+        // Auto-calculate carbon footprint if weight and material are provided
+        Double carbonFootprint = calculateCarbonOrFallback(
+                request.getWeight(), request.getMaterial(), request.getCarbonFootprintKg());
+
         Product product = Product.builder()
                 .name(request.getName())
                 .description(request.getDescription())
@@ -81,7 +94,9 @@ public class ProductService {
                 .imageUrl(request.getImageUrl())
                 .category(request.getCategory())
                 .ecoRating(request.getEcoRating())
-                .carbonFootprintKg(request.getCarbonFootprintKg())
+                .carbonFootprintKg(carbonFootprint)
+                .weight(request.getWeight())
+                .material(request.getMaterial())
                 .isEcoFriendly(request.getIsEcoFriendly() != null ? request.getIsEcoFriendly() : request.getEcoRating() >= 4)
                 .sellerId(sellerId)
                 .stock(request.getStock())
@@ -94,16 +109,44 @@ public class ProductService {
         if (!"ADMIN".equals(role) && !product.getSellerId().equals(sellerId)) {
             throw new AccessDeniedException("You can only update your own products");
         }
+        boolean imageChanged = request.getImageUrl() != null && !request.getImageUrl().equals(product.getImageUrl());
+        boolean priceChanged = !request.getPrice().equals(product.getPrice());
+        
         product.setName(request.getName());
         product.setDescription(request.getDescription());
         product.setPrice(request.getPrice());
-        product.setImageUrl(request.getImageUrl());
+        if (request.getImageUrl() != null) {
+            product.setImageUrl(request.getImageUrl());
+        }
         product.setCategory(request.getCategory());
         product.setEcoRating(request.getEcoRating());
-        product.setCarbonFootprintKg(request.getCarbonFootprintKg());
+
+        // Auto-recalculate carbon footprint if weight/material changed
+        Double carbonFootprint = calculateCarbonOrFallback(
+                request.getWeight(), request.getMaterial(), request.getCarbonFootprintKg());
+        product.setCarbonFootprintKg(carbonFootprint);
+        product.setWeight(request.getWeight());
+        product.setMaterial(request.getMaterial());
+
         product.setIsEcoFriendly(request.getIsEcoFriendly() != null ? request.getIsEcoFriendly() : request.getEcoRating() >= 4);
         product.setStock(request.getStock());
-        return populateSellerInfo(productRepository.save(product));
+        
+        Product updated = populateSellerInfo(productRepository.save(product));
+        
+        // Notification logic
+        if ("ADMIN".equals(role) && !product.getSellerId().equals(sellerId)) {
+            notificationService.createNotification(product.getSellerId(), "Admin updated your product '" + product.getName() + "'.", "PRODUCT_EDIT");
+        } else if ("SELLER".equals(role)) {
+            // Find admin user(s) - simplified: assuming first admin or querying admins
+            userRepository.findAll().stream().filter(u -> "ADMIN".equals(u.getRole().name())).forEach(admin -> {
+                String changes = "Seller " + sellerId + " updated product '" + product.getName() + "'.";
+                if (priceChanged) changes += " Price changed.";
+                if (imageChanged) changes += " Image updated.";
+                notificationService.createNotification(admin.getId(), changes, "PRODUCT_EDIT");
+            });
+        }
+        
+        return updated;
     }
 
     public void deleteProduct(Long id, Long sellerId, String role) {
@@ -112,6 +155,21 @@ public class ProductService {
             throw new AccessDeniedException("You can only delete your own products");
         }
         productRepository.deleteById(id);
+        
+        if ("ADMIN".equals(role) && !product.getSellerId().equals(sellerId)) {
+             notificationService.createNotification(product.getSellerId(), "Your product '" + product.getName() + "' was deleted by an admin.", "PRODUCT_DELETE");
+        }
+    }
+
+    /**
+     * If weight and material are provided, calculate carbon footprint automatically.
+     * Otherwise, fall back to the manually-specified value (or 0.0 if nothing given).
+     */
+    private Double calculateCarbonOrFallback(Double weight, String material, Double manual) {
+        if (weight != null && weight > 0 && material != null && !material.isBlank()) {
+            return carbonCalculatorService.calculateProductScore(weight, material);
+        }
+        return manual != null ? manual : 0.0;
     }
 
 }

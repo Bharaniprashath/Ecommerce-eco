@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { adminAPI } from '../services/api';
 import StatCard from '../components/StatCard';
+import { ShieldCheckIcon, ShoppingBagIcon, StoreIcon, PackageIcon, CartIcon, FactoryIcon, ClipboardIcon, UsersIcon, DownloadIcon, CheckCircleIcon, XCircleIcon } from '../components/Icons';
 import './AdminDashboard.css';
 
 export default function AdminDashboard() {
@@ -62,11 +63,11 @@ export default function AdminDashboard() {
     return (
         <div className="page container admin-dashboard animate-in">
             <div className="page-header">
-                <h1>🛡️ Admin Dashboard</h1>
+                <h1><ShieldCheckIcon size={28} style={{ marginRight: '10px' }} /> Admin Dashboard</h1>
                 <p>Manage users, certifications, and platform sustainability</p>
                 <div style={{ marginTop: '1rem' }}>
                     <button className="btn btn-secondary" onClick={handleDownloadReport}>
-                        📥 Download Eco Report
+                        <DownloadIcon size={16} style={{ marginRight: '6px' }} /> Download Eco Report
                     </button>
                 </div>
             </div>
@@ -74,22 +75,22 @@ export default function AdminDashboard() {
             {/* Platform Stats */}
             {stats && (
                 <div className="dashboard-cards">
-                    <StatCard icon="🛍️" value={stats.totalBuyers} label="Total Buyers" color="#457b9d" />
-                    <StatCard icon="🏪" value={stats.totalSellers} label="Total Sellers" color="#1d3557" />
-                    <StatCard icon="📦" value={stats.totalProducts} label="Total Products" color="#2d6a4f" />
-                    <StatCard icon="🛒" value={stats.totalOrders} label="Total Orders" color="#f4a261" />
-                    <StatCard icon="🏭" value={`${stats.totalCarbonFootprint} kg`} label="Platform CO₂" color="#e76f51" />
-                    <StatCard icon="📋" value={stats.pendingCertifications} label="Pending Certs" color="#264653" />
+                    <StatCard icon={<ShoppingBagIcon size={24} />} value={stats.totalBuyers} label="Total Buyers" color="#457b9d" />
+                    <StatCard icon={<StoreIcon size={24} />} value={stats.totalSellers} label="Total Sellers" color="#1d3557" />
+                    <StatCard icon={<PackageIcon size={24} />} value={stats.totalProducts} label="Total Products" color="#2d6a4f" />
+                    <StatCard icon={<CartIcon size={24} />} value={stats.totalOrders} label="Total Orders" color="#f4a261" />
+                    <StatCard icon={<FactoryIcon size={24} />} value={`${stats.totalCarbonFootprint} kg`} label="Platform CO₂" color="#e76f51" />
+                    <StatCard icon={<ClipboardIcon size={24} />} value={stats.pendingCertifications} label="Pending Certs" color="#264653" />
                 </div>
             )}
 
             {/* Tabs */}
             <div className="admin-tabs">
                 <button className={`admin-tab ${tab === 'users' ? 'active' : ''}`} onClick={() => setTab('users')}>
-                    👥 Users
+                    <UsersIcon size={16} style={{ marginRight: '6px' }} /> Users
                 </button>
                 <button className={`admin-tab ${tab === 'certs' ? 'active' : ''}`} onClick={() => setTab('certs')}>
-                    📋 Certifications
+                    <ClipboardIcon size={16} style={{ marginRight: '6px' }} /> Certifications
                 </button>
             </div>
 
@@ -118,7 +119,7 @@ export default function AdminDashboard() {
                                         <td>{u.role === 'SELLER' ? u.storeName : '—'}</td>
                                         <td>{u.email}</td>
                                         <td><span className={`role-badge role-${u.role.toLowerCase()}`}>{u.role}</span></td>
-                                        <td>{u.isVerified ? '✅' : '❌'}</td>
+                                        <td>{u.isVerified ? <CheckCircleIcon size={18} style={{ color: '#10b981' }} /> : <XCircleIcon size={18} style={{ color: '#ef4444' }} />}</td>
                                         <td>
                                             {u.role === 'SELLER' && (
                                                 <button className="btn btn-sm btn-primary" onClick={() => handleVerify(u.id)}>
@@ -173,10 +174,10 @@ export default function AdminDashboard() {
                                                     {c.status === 'PENDING' && (
                                                         <>
                                                             <button className="btn btn-sm btn-primary" onClick={() => handleReview(c.id, 'APPROVED')}>
-                                                                ✅ Approve
+                                                                <CheckCircleIcon size={14} style={{ marginRight: '4px' }} /> Approve
                                                             </button>
                                                             <button className="btn btn-sm btn-danger" onClick={() => handleReview(c.id, 'REJECTED')}>
-                                                                ❌ Reject
+                                                                <XCircleIcon size={14} style={{ marginRight: '4px' }} /> Reject
                                                             </button>
                                                         </>
                                                     )}

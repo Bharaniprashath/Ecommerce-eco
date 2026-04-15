@@ -35,9 +35,16 @@ public class Product {
     @Column(nullable = false)
     private Integer ecoRating;
 
-    /** Carbon footprint in kg CO₂-equivalent per unit. */
+    /** Carbon footprint in kg CO₂-equivalent per unit (auto-calculated). */
     @Column(nullable = false)
     private Double carbonFootprintKg;
+
+    /** Product weight in kg – used for carbon calculation. */
+    private Double weight;
+
+    /** Material type – used for carbon calculation (e.g., PLASTIC, BAMBOO). */
+    @Column(length = 50)
+    private String material;
 
     @Column(nullable = false)
     private Boolean isEcoFriendly;

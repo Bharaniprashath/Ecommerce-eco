@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { productAPI } from '../services/api';
+import { ShoppingBagIcon, LeafIcon, TrophyIcon, VerifiedIcon, FactoryIcon, SearchIcon } from '../components/Icons';
 import './ProductCatalog.css';
 
 export default function ProductCatalog() {
@@ -36,7 +37,7 @@ export default function ProductCatalog() {
         <div className="page catalog-page">
             <div className="container">
                 <div className="page-header">
-                    <h1>🛍️ Product Catalog</h1>
+                    <h1><ShoppingBagIcon size={28} style={{ marginRight: '10px' }} /> Product Catalog</h1>
                     <p>Browse our collection of sustainable and conventional products</p>
                 </div>
 
@@ -49,7 +50,7 @@ export default function ProductCatalog() {
                     
                     <button className={`btn btn-sm ${ecoOnly ? 'btn-primary' : 'btn-secondary'}`}
                         onClick={() => setEcoOnly(!ecoOnly)}>
-                        🌿 Eco-Friendly
+                        <LeafIcon size={14} style={{ marginRight: '4px' }} /> Eco-Friendly
                     </button>
                     
                     <select className="form-input filter-select" value={category}
@@ -70,7 +71,7 @@ export default function ProductCatalog() {
                     <div className="spinner"></div>
                 ) : products.length === 0 ? (
                     <div className="no-results">
-                        <p>🔍 No products found. Try a different search or filter.</p>
+                        <p><SearchIcon size={18} style={{ marginRight: '6px' }} /> No products found. Try a different search or filter.</p>
                     </div>
                 ) : (
                     <div className="products-grid">
@@ -80,9 +81,9 @@ export default function ProductCatalog() {
                                 <div className="product-img">
                                     <img src={p.imageUrl} alt={p.name} />
                                     <div className="product-badges" style={{ position: 'absolute', top: '10px', right: '10px', display: 'flex', flexDirection: 'column', gap: '5px', alignItems: 'flex-end', zIndex: 10 }}>
-                                        {p.isEcoFriendly && <span className="badge badge-success">🌿 Eco</span>}
-                                        {p.isCertified && <span className="badge badge-primary">🏆 Certified</span>}
-                                        {p.isSellerVerified && <span className="badge badge-warning">✓ Verified Seller</span>}
+                                        {p.isEcoFriendly && <span className="badge badge-success"><LeafIcon size={12} style={{ marginRight: '3px' }} /> Eco</span>}
+                                        {p.isCertified && <span className="badge badge-primary"><TrophyIcon size={12} style={{ marginRight: '3px' }} /> Certified</span>}
+                                        {p.isSellerVerified && <span className="badge badge-warning"><VerifiedIcon size={12} style={{ marginRight: '3px' }} /> Verified Seller</span>}
                                     </div>
                                 </div>
                                 <div className="product-info">
@@ -90,8 +91,8 @@ export default function ProductCatalog() {
                                     <h3 className="product-name">{p.name}</h3>
                                     <div className="eco-stars">{renderStars(p.ecoRating)}</div>
                                     <div className="product-bottom">
-                                        <span className="product-price">${p.price.toFixed(2)}</span>
-                                        <span className="badge badge-carbon">🏭 {p.carbonFootprintKg} kg CO₂</span>
+                                        <span className="product-price">₹{p.price.toFixed(2)}</span>
+                                        <span className="badge badge-carbon"><FactoryIcon size={12} style={{ marginRight: '3px' }} /> {p.carbonFootprintKg} kg CO₂</span>
                                     </div>
                                 </div>
                             </Link>

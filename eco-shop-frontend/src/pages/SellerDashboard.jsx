@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { sellerAPI, productAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import StatCard from '../components/StatCard';
+import { BarChartIcon, PackageIcon, LeafIcon, CartIcon, FactoryIcon, StarIcon, AwardIcon, ClipboardIcon, DownloadIcon } from '../components/Icons';
 import './SellerDashboard.css';
 
 export default function SellerDashboard() {
@@ -17,16 +18,21 @@ export default function SellerDashboard() {
 
     const loadData = async () => {
         try {
-            const [statsRes, certsRes, prodsRes] = await Promise.all([
-                sellerAPI.getStats(),
-                sellerAPI.getCertifications(),
-                productAPI.getBySeller(user.userId),
-            ]);
+            const statsRes = await sellerAPI.getStats();
             setStats(statsRes.data);
+        } catch (e) { console.error('Stats load error:', e); }
+
+        try {
+            const certsRes = await sellerAPI.getCertifications();
             setCertifications(certsRes.data);
+        } catch (e) { console.error('Certifications load error:', e); }
+
+        try {
+            const prodsRes = await productAPI.getBySeller(user.userId);
             setProducts(prodsRes.data);
-        } catch (e) { console.error('Seller data load error:', e); }
-        finally { setLoading(false); }
+        } catch (e) { console.error('Products load error:', e); }
+
+        setLoading(false);
     };
 
     const handleRequestCert = async () => {
@@ -63,11 +69,11 @@ export default function SellerDashboard() {
     return (
         <div className="page container seller-dashboard animate-in">
             <div className="page-header">
-                <h1>📊 Seller Analytics Dashboard</h1>
+                <h1><BarChartIcon size={28} style={{ marginRight: '10px' }} /> Seller Analytics Dashboard</h1>
                 <p>Track your products, sales, and green certifications</p>
                 <div style={{ marginTop: '1rem' }}>
                     <button className="btn btn-secondary" onClick={handleDownloadReport}>
-                        📥 Download Eco Report
+                        <DownloadIcon size={16} style={{ marginRight: '6px' }} /> Download Eco Report
                     </button>
                 </div>
             </div>
@@ -75,17 +81,17 @@ export default function SellerDashboard() {
             {/* Stats Cards */}
             {stats && (
                 <div className="dashboard-cards">
-                    <StatCard icon="📦" value={stats.totalProducts} label="Total Products" color="#2d6a4f" />
-                    <StatCard icon="🌿" value={stats.ecoProducts} label="Eco Products" color="#52b788" />
-                    <StatCard icon="🛒" value={stats.totalUnitsSold} label="Units Sold" color="#457b9d" />
-                    <StatCard icon="🏭" value={`${stats.totalCarbonSold} kg`} label="Carbon Footprint Sold" color="#e76f51" />
-                    <StatCard icon="⭐" value={stats.avgEcoRating?.toFixed(1) || '0'} label="Avg Eco Rating" color="#f4a261" />
+                    <StatCard icon={<PackageIcon size={24} />} value={stats.totalProducts} label="Total Products" color="#2d6a4f" />
+                    <StatCard icon={<LeafIcon size={24} />} value={stats.ecoProducts} label="Eco Products" color="#52b788" />
+                    <StatCard icon={<CartIcon size={24} />} value={stats.totalUnitsSold} label="Units Sold" color="#457b9d" />
+                    <StatCard icon={<FactoryIcon size={24} />} value={`${stats.totalCarbonSold} kg`} label="Carbon Footprint Sold" color="#e76f51" />
+                    <StatCard icon={<StarIcon size={24} />} value={stats.avgEcoRating?.toFixed(1) || '0'} label="Avg Eco Rating" color="#f4a261" />
                 </div>
             )}
 
             {/* Request Certification */}
             <div className="seller-section card animate-in">
-                <h3>🏅 Request Green Certification</h3>
+                <h3><AwardIcon size={20} style={{ marginRight: '8px' }} /> Request Green Certification</h3>
                 <p className="section-desc">Select a product to submit for green certification review by an admin.</p>
                 <div className="cert-request-form">
                     <select
@@ -103,14 +109,14 @@ export default function SellerDashboard() {
                         onClick={handleRequestCert}
                         disabled={!selectedProduct || requesting}
                     >
-                        {requesting ? 'Submitting...' : '📋 Submit Request'}
+                        {requesting ? 'Submitting...' : <><ClipboardIcon size={16} style={{ marginRight: '6px' }} /> Submit Request</>}
                     </button>
                 </div>
             </div>
 
             {/* Certification Status */}
             <div className="seller-section card animate-in">
-                <h3>📋 My Certification Requests</h3>
+                <h3><ClipboardIcon size={20} style={{ marginRight: '8px' }} /> My Certification Requests</h3>
                 {certifications.length === 0 ? (
                     <p className="empty-message">No certification requests yet. Submit one above!</p>
                 ) : (

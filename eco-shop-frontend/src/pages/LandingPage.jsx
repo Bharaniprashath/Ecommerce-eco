@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { productAPI } from '../services/api';
+import { SeedlingIcon, GlobeIcon, RecycleIcon, StarIcon, LeafIcon, FactoryIcon, BarChartIcon } from '../components/Icons';
 import './LandingPage.css';
 
 export default function LandingPage() {
@@ -18,7 +19,7 @@ export default function LandingPage() {
             <section className="hero">
                 <div className="hero-bg"></div>
                 <div className="container hero-content">
-                    <div className="hero-badge animate-in">🌱 Sustainable Shopping</div>
+                    <div className="hero-badge animate-in"><SeedlingIcon size={16} style={{ marginRight: '6px' }} /> Sustainable Shopping</div>
                     <h1 className="hero-title animate-in" style={{ animationDelay: '0.1s' }}>
                         Shop <span className="highlight">Green</span>.
                         <br />Live <span className="highlight">Clean</span>.
@@ -46,25 +47,25 @@ export default function LandingPage() {
             {/* Features */}
             <section className="features-section">
                 <div className="container">
-                    <h2 className="section-title">Why EcoShop?</h2>
+                    <h2 className="section-title">Why EcoBazaar?</h2>
                     <div className="features-grid">
                         <div className="feature-card card">
-                            <div className="feature-icon">🌍</div>
+                            <div className="feature-icon"><GlobeIcon size={32} /></div>
                             <h3>Carbon Tracking</h3>
                             <p>See the CO₂ footprint of every product before you buy. Knowledge is power.</p>
                         </div>
                         <div className="feature-card card">
-                            <div className="feature-icon">🔄</div>
+                            <div className="feature-icon"><RecycleIcon size={32} /></div>
                             <h3>Greener Alternatives</h3>
                             <p>Get recommendations for lower-impact alternatives in the same category.</p>
                         </div>
                         <div className="feature-card card">
-                            <div className="feature-icon">⭐</div>
+                            <div className="feature-icon"><StarIcon size={32} /></div>
                             <h3>Eco Ratings</h3>
                             <p>1-5 star sustainability ratings so you can compare products at a glance.</p>
                         </div>
                         <div className="feature-card card">
-                            <div className="feature-icon">📊</div>
+                            <div className="feature-icon"><BarChartIcon size={32} /></div>
                             <h3>Impact Dashboard</h3>
                             <p>Your cart shows total emissions in real time. See the impact of your choices.</p>
                         </div>
@@ -82,13 +83,13 @@ export default function LandingPage() {
                                 <Link to={`/products/${p.id}`} key={p.id} className="featured-card card">
                                     <div className="featured-img">
                                         <img src={p.imageUrl} alt={p.name} />
-                                        <span className="badge badge-eco">🌿 Eco</span>
+                                        <span className="badge badge-eco"><LeafIcon size={14} style={{ marginRight: '4px' }} /> Eco</span>
                                     </div>
                                     <div className="featured-info">
                                         <h3>{p.name}</h3>
                                         <div className="featured-meta">
-                                            <span className="price">${p.price.toFixed(2)}</span>
-                                            <span className="badge badge-carbon">🏭 {p.carbonFootprintKg} kg CO₂</span>
+                                            <span className="price">₹{p.price.toFixed(2)}</span>
+                                            <span className="badge badge-carbon"><FactoryIcon size={14} style={{ marginRight: '4px' }} /> {p.carbonFootprintKg} kg CO₂</span>
                                         </div>
                                     </div>
                                 </Link>
@@ -104,7 +105,7 @@ export default function LandingPage() {
             {/* Footer */}
             <footer className="footer">
                 <div className="container footer-inner">
-                    <span>🌿 EcoShop © 2026 – Shopping sustainably, one product at a time.</span>
+                    <span><LeafIcon size={16} style={{ marginRight: '6px' }} /> EcoBazaar © 2026 – Shopping sustainably, one product at a time.</span>
                 </div>
             </footer>
         </div>

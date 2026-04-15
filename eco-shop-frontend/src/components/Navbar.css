@@ -1,13 +1,23 @@
+/* ═══════════════════════════════════════════
+   Navbar – Dark Frosted Glass
+   ═══════════════════════════════════════════ */
+
 .navbar {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     z-index: 1000;
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(16px);
+    background: rgba(7, 7, 13, 0.75);
+    backdrop-filter: blur(20px) saturate(1.4);
     border-bottom: 1px solid var(--glass-border);
     height: 70px;
+    transition: background 0.3s, box-shadow 0.3s;
+}
+
+.navbar:hover {
+    background: rgba(7, 7, 13, 0.85);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
 }
 
 .navbar-inner {
@@ -20,13 +30,19 @@
 .navbar-brand {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     font-size: 1.4rem;
     font-weight: 800;
+    transition: transform 0.3s var(--ease);
+}
+
+.navbar-brand:hover {
+    transform: scale(1.03);
 }
 
 .brand-icon {
     font-size: 1.6rem;
+    filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.4));
 }
 
 .brand-text {
@@ -34,12 +50,13 @@
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+    letter-spacing: -0.02em;
 }
 
 .navbar-links {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
 }
 
 .nav-link {
@@ -47,24 +64,64 @@
     border-radius: var(--radius-sm);
     font-weight: 500;
     font-size: 0.92rem;
-    color: var(--gray-700);
-    transition: all 0.2s;
+    color: var(--gray-600);
+    transition: all 0.25s var(--ease);
+    position: relative;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%) scaleX(0);
+    width: 20px;
+    height: 2px;
+    background: var(--gradient-eco);
+    border-radius: 2px;
+    transition: transform 0.3s var(--ease);
 }
 
 .nav-link:hover {
-    background: var(--green-100);
-    color: var(--green-800);
+    color: var(--emerald-400);
+    background: rgba(16, 185, 129, 0.06);
+}
+
+.nav-link:hover::after {
+    transform: translateX(-50%) scaleX(1);
 }
 
 .cart-link {
     position: relative;
 }
 
+.notification-link {
+    position: relative;
+}
+
+.notification-badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    background: var(--gradient-warm);
+    color: #fff;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+    animation: pulseGlow 2s ease infinite;
+}
+
 .cart-badge {
     position: absolute;
     top: -2px;
     right: -2px;
-    background: var(--danger);
+    background: var(--gradient-warm);
     color: #fff;
     width: 20px;
     height: 20px;
@@ -74,6 +131,13 @@
     justify-content: center;
     font-size: 0.7rem;
     font-weight: 700;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+    animation: pulseGlow 2s ease infinite;
+}
+
+@keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 8px rgba(239, 68, 68, 0.3); }
+    50% { box-shadow: 0 0 16px rgba(239, 68, 68, 0.5); }
 }
 
 .nav-user {
@@ -90,8 +154,8 @@
 }
 
 .user-avatar {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     background: var(--gradient-eco);
     color: #fff;
@@ -100,6 +164,12 @@
     justify-content: center;
     font-size: 0.8rem;
     font-weight: 700;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+    transition: box-shadow 0.3s;
+}
+
+.user-avatar:hover {
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
 }
 
 .nav-auth {
@@ -139,9 +209,10 @@
         flex-direction: column;
         gap: 4px;
         padding: 16px;
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(16px);
-        border-bottom: 1px solid var(--gray-200);
+        background: rgba(7, 7, 13, 0.95);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--glass-border);
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
     }
 
     .navbar-links.open {
@@ -157,5 +228,9 @@
 
     .nav-link {
         width: 100%;
+    }
+
+    .nav-link::after {
+        display: none;
     }
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { SeedlingIcon } from '../components/Icons';
 import './AuthPages.css';
 
 export default function SignupPage() {
@@ -35,8 +36,8 @@ export default function SignupPage() {
         <div className="auth-page page">
             <div className="auth-container animate-in">
                 <div className="auth-header">
-                    <span className="auth-icon">🌱</span>
-                    <h1>Join EcoShop</h1>
+                    <span className="auth-icon"><SeedlingIcon size={36} /></span>
+                    <h1>Join EcoBazaar</h1>
                     <p>Start your sustainable shopping journey today</p>
                 </div>
 

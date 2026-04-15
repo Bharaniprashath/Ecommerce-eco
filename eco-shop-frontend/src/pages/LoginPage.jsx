@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { LeafIcon } from '../components/Icons';
 import './AuthPages.css';
 
 export default function LoginPage() {
@@ -29,7 +30,7 @@ export default function LoginPage() {
         <div className="auth-page page">
             <div className="auth-container animate-in">
                 <div className="auth-header">
-                    <span className="auth-icon">🌿</span>
+                    <span className="auth-icon"><LeafIcon size={36} /></span>
                     <h1>Welcome Back</h1>
                     <p>Sign in to continue your sustainable journey</p>
                 </div>

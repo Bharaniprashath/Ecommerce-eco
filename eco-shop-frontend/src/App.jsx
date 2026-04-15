@@ -20,6 +20,8 @@ import AdminProductsPage from './pages/AdminProductsPage';
 import AdminDashboard from './pages/AdminDashboard';
 import SellerDashboard from './pages/SellerDashboard';
 import Dashboard from './pages/Dashboard';
+import NotificationsPage from './pages/NotificationsPage';
+import ProductComparison from './pages/ProductComparison';
 
 export default function App() {
     const { user, loading } = useAuth();
@@ -48,6 +50,7 @@ export default function App() {
                 <Route path="/signup" element={<SignupPage />} />
                 <Route path="/products" element={<ProductCatalog />} />
                 <Route path="/products/:id" element={<ProductDetail onCartUpdate={fetchCartCount} />} />
+                <Route path="/compare" element={<ProductComparison />} />
 
                 {/* Authenticated Routes */}
                 <Route path="/cart" element={
@@ -58,6 +61,9 @@ export default function App() {
                 } />
                 <Route path="/orders" element={
                     <ProtectedRoute><OrdersPage /></ProtectedRoute>
+                } />
+                <Route path="/notifications" element={
+                    <ProtectedRoute><NotificationsPage /></ProtectedRoute>
                 } />
                 <Route path="/profile" element={
                     <ProtectedRoute><ProfilePage /></ProtectedRoute>

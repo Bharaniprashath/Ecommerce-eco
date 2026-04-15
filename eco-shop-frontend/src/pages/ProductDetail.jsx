@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { productAPI, cartAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { LeafIcon, TrophyIcon, VerifiedIcon, FactoryIcon, CartIcon, SeedlingIcon } from '../components/Icons';
 import './ProductDetail.css';
 
 export default function ProductDetail({ onCartUpdate }) {
@@ -30,10 +31,10 @@ export default function ProductDetail({ onCartUpdate }) {
         setAddingToCart(true);
         try {
             await cartAPI.add({ productId: product.id, quantity: 1 });
-            setAddedMsg('✅ Added to cart!');
+            setAddedMsg('Added to cart!');
             if (onCartUpdate) onCartUpdate();
             setTimeout(() => setAddedMsg(''), 2500);
-        } catch { setAddedMsg('❌ Failed'); }
+        } catch { setAddedMsg('Failed to add'); }
         finally { setAddingToCart(false); }
     };
 
@@ -67,44 +68,51 @@ export default function ProductDetail({ onCartUpdate }) {
                         <div className="detail-ratings">
                             <div className="eco-stars">{renderStars(product.ecoRating)}</div>
                             <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
-                                {product.isEcoFriendly && <span className="badge badge-eco">🌿 Eco-Friendly</span>}
-                                {product.isCertified && <span className="badge badge-success">🏆 Certified Green</span>}
+                                {product.isEcoFriendly && <span className="badge badge-eco"><LeafIcon size={14} style={{ marginRight: '4px' }} /> Eco-Friendly</span>}
+                                {product.isCertified && <span className="badge badge-success"><TrophyIcon size={14} style={{ marginRight: '4px' }} /> Certified Green</span>}
                             </div>
                         </div>
 
                         {product.storeName && (
                             <div className="product-seller" style={{ marginTop: '0.5rem', marginBottom: '1rem', fontSize: '0.95rem', color: '#666' }}>
                                 <span>Sold by: <strong style={{color: '#333'}}>{product.storeName}</strong></span>
-                                {product.isSellerVerified && <span className="badge badge-primary" style={{ marginLeft: '8px', fontSize: '0.75rem' }}>✓ Verified Seller</span>}
+                                {product.isSellerVerified && <span className="badge badge-primary" style={{ marginLeft: '8px', fontSize: '0.75rem' }}><VerifiedIcon size={12} style={{ marginRight: '3px' }} /> Verified Seller</span>}
                             </div>
                         )}
 
-                        <p className="detail-price">${product.price.toFixed(2)}</p>
+                        <p className="detail-price">₹{product.price.toFixed(2)}</p>
                         <p className="detail-desc">{product.description}</p>
 
                         {/* Carbon Impact */}
                         <div className="carbon-section card">
-                            <h3>🏭 Carbon Impact</h3>
+                            <h3><FactoryIcon size={20} style={{ marginRight: '8px' }} /> Carbon Impact</h3>
                             <div className="carbon-value">
                                 <span className="carbon-num">{product.carbonFootprintKg}</span>
                                 <span className="carbon-unit">kg CO₂e per unit</span>
                             </div>
+                            {(product.weight || product.material) && (
+                                <div style={{ fontSize: '0.85rem', color: 'var(--gray-500)', marginBottom: '10px' }}>
+                                    {product.weight && <span>Weight: {product.weight} kg</span>}
+                                    {product.weight && product.material && <span> · </span>}
+                                    {product.material && <span>Material: {product.material.replace('_', ' ')}</span>}
+                                </div>
+                            )}
                             <div className="carbon-bar-track">
                                 <div className={`carbon-bar-fill ${getCarbonClass(product.carbonFootprintKg)}`}
                                     style={{ width: `${getCarbonPercent(product.carbonFootprintKg)}%` }}></div>
                             </div>
                             <div className="carbon-legend">
-                                <span className="carbon-low-label">🟢 Low</span>
-                                <span className="carbon-med-label">🟡 Medium</span>
-                                <span className="carbon-high-label">🔴 High</span>
+                                <span className="carbon-low-label">● Low</span>
+                                <span className="carbon-med-label">● Medium</span>
+                                <span className="carbon-high-label">● High</span>
                             </div>
                         </div>
 
                         {user ? (
-                            user.role !== 'ADMIN' ? (
+                            user.role === 'USER' ? (
                                 <div className="detail-actions">
                                     <button className="btn btn-primary" onClick={handleAddToCart} disabled={addingToCart}>
-                                        {addingToCart ? 'Adding...' : '🛒 Add to Cart'}
+                                        {addingToCart ? 'Adding...' : <><CartIcon size={16} style={{ marginRight: '6px' }} /> Add to Cart</>}
                                     </button>
                                     {addedMsg && <span className="added-msg">{addedMsg}</span>}
                                 </div>
@@ -122,7 +130,7 @@ export default function ProductDetail({ onCartUpdate }) {
                 {/* Greener Alternatives */}
                 {alternatives.length > 0 && (
                     <div className="alternatives-section">
-                        <h2>🌱 Greener Alternatives</h2>
+                        <h2><SeedlingIcon size={24} style={{ marginRight: '8px' }} /> Greener Alternatives</h2>
                         <p className="alt-subtitle">Products in the same category with lower carbon footprint</p>
                         <div className="alternatives-grid">
                             {alternatives.map(alt => (
@@ -133,8 +141,8 @@ export default function ProductDetail({ onCartUpdate }) {
                                     <div className="alt-info">
                                         <h4>{alt.name}</h4>
                                         <div className="alt-meta">
-                                            <span className="product-price">${alt.price.toFixed(2)}</span>
-                                            <span className="badge badge-carbon">🏭 {alt.carbonFootprintKg} kg</span>
+                                            <span className="product-price">₹{alt.price.toFixed(2)}</span>
+                                            <span className="badge badge-carbon"><FactoryIcon size={12} style={{ marginRight: '3px' }} /> {alt.carbonFootprintKg} kg</span>
                                         </div>
                                         <div className="carbon-savings">
                                             ↓ {(product.carbonFootprintKg - alt.carbonFootprintKg).toFixed(1)} kg CO₂ less

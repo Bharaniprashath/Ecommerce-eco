@@ -21,9 +21,18 @@ public class ProductRequest {
     @Min(1) @Max(5)
     private Integer ecoRating;
 
-    @NotNull(message = "Carbon footprint is required")
-    @PositiveOrZero
+    /**
+     * Carbon footprint is now AUTO-CALCULATED from weight + material.
+     * If provided, it will be overridden by the calculated value.
+     * Kept nullable so the frontend doesn't need to send it.
+     */
     private Double carbonFootprintKg;
+
+    /** Product weight in kg – required for carbon calculation */
+    private Double weight;
+
+    /** Material type (e.g., PLASTIC, ORGANIC_COTTON, BAMBOO, WOOD, RECYCLED_STEEL) */
+    private String material;
 
     private Boolean isEcoFriendly;
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { cartAPI, productAPI } from '../services/api';
+import { CartIcon, FactoryIcon, LightbulbIcon } from '../components/Icons';
 import './CartPage.css';
 
 export default function CartPage({ onCartUpdate }) {
@@ -47,13 +48,13 @@ export default function CartPage({ onCartUpdate }) {
         <div className="page cart-page">
             <div className="container">
                 <div className="page-header">
-                    <h1>🛒 Shopping Cart</h1>
+                    <h1><CartIcon size={28} style={{ marginRight: '10px' }} /> Shopping Cart</h1>
                     <p>{cart?.totalItems || 0} items in your cart</p>
                 </div>
 
                 {!cart || cart.items.length === 0 ? (
                     <div className="empty-cart animate-in">
-                        <span className="empty-icon">🛒</span>
+                        <span className="empty-icon"><CartIcon size={48} /></span>
                         <h2>Your cart is empty</h2>
                         <p>Discover eco-friendly products and start shopping sustainably!</p>
                         <Link to="/products" className="btn btn-primary">Browse Products</Link>
@@ -67,7 +68,7 @@ export default function CartPage({ onCartUpdate }) {
                                     <div className="cart-item-info">
                                         <Link to={`/products/${item.productId}`} className="cart-item-name">{item.productName}</Link>
                                         <div className="cart-item-meta">
-                                            <span className="badge badge-carbon">🏭 {item.carbonFootprintKg} kg CO₂/unit</span>
+                                            <span className="badge badge-carbon"><FactoryIcon size={12} style={{ marginRight: '3px' }} /> {item.carbonFootprintKg} kg CO₂/unit</span>
                                             <div className="eco-stars">
                                                 {Array.from({ length: 5 }, (_, i) => (
                                                     <span key={i} className={`star ${i < item.ecoRating ? 'active' : ''}`}>★</span>
@@ -77,7 +78,7 @@ export default function CartPage({ onCartUpdate }) {
                                         {/* Greener swap suggestion */}
                                         {alternatives[item.productId] && (
                                             <div className="swap-suggestion">
-                                                💡 <Link to={`/products/${alternatives[item.productId].id}`}>
+                                                <LightbulbIcon size={14} style={{ marginRight: '4px' }} /> <Link to={`/products/${alternatives[item.productId].id}`}>
                                                     Swap to {alternatives[item.productId].name}
                                                 </Link>
                                                 <span className="swap-savings">
@@ -92,7 +93,7 @@ export default function CartPage({ onCartUpdate }) {
                                             <span className="qty-value">{item.quantity}</span>
                                             <button className="qty-btn" onClick={() => updateQty(item.id, item.quantity + 1)}>+</button>
                                         </div>
-                                        <span className="cart-item-price">${item.subtotal.toFixed(2)}</span>
+                                        <span className="cart-item-price">₹{item.subtotal.toFixed(2)}</span>
                                         <button className="btn btn-sm btn-danger" onClick={() => removeItem(item.id)}>Remove</button>
                                     </div>
                                 </div>
@@ -104,10 +105,10 @@ export default function CartPage({ onCartUpdate }) {
                             <h3>Order Summary</h3>
                             <div className="summary-row">
                                 <span>Subtotal ({cart.totalItems} items)</span>
-                                <span className="summary-value">${cart.totalPrice.toFixed(2)}</span>
+                                <span className="summary-value">₹{cart.totalPrice.toFixed(2)}</span>
                             </div>
                             <div className="summary-row carbon-summary">
-                                <span>🏭 Total Carbon Footprint</span>
+                                <span><FactoryIcon size={14} style={{ marginRight: '4px' }} /> Total Carbon Footprint</span>
                                 <span className="summary-value">{cart.totalCarbonFootprint.toFixed(2)} kg CO₂</span>
                             </div>
                             <div className="carbon-bar-track" style={{ margin: '12px 0' }}>

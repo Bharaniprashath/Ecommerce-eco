@@ -49,8 +49,8 @@ export const productAPI = {
     getBySeller: (sellerId) => api.get('/products', { params: { sellerId } }),
     getById: (id) => api.get(`/products/${id}`),
     getAlternatives: (id) => api.get(`/products/${id}/alternatives`),
-    create: (data) => api.post('/products', data),
-    update: (id, data) => api.put(`/products/${id}`, data),
+    create: (data) => api.post('/products', data, { headers: { 'Content-Type': 'multipart/form-data' } }),
+    update: (id, data) => api.put(`/products/${id}`, data, { headers: { 'Content-Type': 'multipart/form-data' } }),
     delete: (id) => api.delete(`/products/${id}`),
 };
 
@@ -98,6 +98,13 @@ export const sellerAPI = {
     getCertifications:    () => api.get('/seller/certifications'),
     requestCertification: (productId) => api.post('/seller/certifications', { productId }),
     getEcoReport:         () => api.get('/seller/eco-report', { responseType: 'blob' }),
+};
+
+// ── Notifications ──
+export const notificationAPI = {
+    getAll: () => api.get('/notifications'),
+    getUnread: () => api.get('/notifications/unread'),
+    markAsRead: (id) => api.put(`/notifications/${id}/read`),
 };
 
 export default api;

@@ -1,14 +1,15 @@
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell
 } from 'recharts';
+import { CartIcon } from './Icons';
 
 const COLORS = ['#2d6a4f', '#40916c', '#52b788', '#74c69d', '#95d5b2'];
 
 export default function TopProductsChart({ data }) {
     return (
         <div className="card" style={{ padding: '24px' }}>
-            <h3 style={{ marginBottom: '20px', color: 'var(--gray-800)', fontWeight: 700 }}>
-                🛒 Top 5 Eco-Friendly Products
+            <h3 style={{ marginBottom: '20px', color: 'var(--gray-800)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <CartIcon size={20} /> Top 5 Eco-Friendly Products
             </h3>
             <ResponsiveContainer width="100%" height={300}>
                 <BarChart

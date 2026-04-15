@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { cartAPI, orderAPI } from '../services/api';
+import { PackageIcon, FactoryIcon, GlobeIcon, PartyIcon } from '../components/Icons';
 import './CheckoutPage.css';
 
 export default function CheckoutPage({ onCartUpdate }) {
@@ -37,16 +38,16 @@ export default function CheckoutPage({ onCartUpdate }) {
             <div className="page checkout-page">
                 <div className="container">
                     <div className="confirmation animate-in">
-                        <div className="confirm-icon">🎉</div>
+                        <div className="confirm-icon"><PartyIcon size={48} /></div>
                         <h1>Order Confirmed!</h1>
                         <p className="confirm-id">Order #{order.id}</p>
 
                         <div className="confirm-summary card">
                             <div className="confirm-row">
-                                <span>Total</span><span className="confirm-value">${order.totalPrice.toFixed(2)}</span>
+                                <span>Total</span><span className="confirm-value">₹{order.totalPrice.toFixed(2)}</span>
                             </div>
                             <div className="confirm-row">
-                                <span>🏭 Carbon Footprint</span>
+                                <span><FactoryIcon size={14} style={{ marginRight: '4px' }} /> Carbon Footprint</span>
                                 <span className="confirm-value">{order.totalCarbonFootprint.toFixed(2)} kg CO₂</span>
                             </div>
                             <div className="confirm-row">
@@ -60,13 +61,13 @@ export default function CheckoutPage({ onCartUpdate }) {
                             {order.items.map((item, i) => (
                                 <div key={i} className="confirm-item">
                                     <span>{item.productName} × {item.quantity}</span>
-                                    <span>${(item.priceAtPurchase * item.quantity).toFixed(2)}</span>
+                                    <span>₹{(item.priceAtPurchase * item.quantity).toFixed(2)}</span>
                                 </div>
                             ))}
                         </div>
 
                         <div className="confirm-eco-msg">
-                            🌍 Your order's carbon footprint: <strong>{order.totalCarbonFootprint.toFixed(2)} kg CO₂e</strong>
+                            <GlobeIcon size={18} style={{ marginRight: '6px' }} /> Your order's carbon footprint: <strong>{order.totalCarbonFootprint.toFixed(2)} kg CO₂e</strong>
                         </div>
 
                         <div className="confirm-actions">
@@ -95,7 +96,7 @@ export default function CheckoutPage({ onCartUpdate }) {
         <div className="page checkout-page">
             <div className="container">
                 <div className="page-header">
-                    <h1>📦 Checkout</h1>
+                    <h1><PackageIcon size={28} style={{ marginRight: '10px' }} /> Checkout</h1>
                     <p>Review your order and complete your purchase</p>
                 </div>
 
@@ -118,7 +119,7 @@ export default function CheckoutPage({ onCartUpdate }) {
                                         <span className="checkout-item-name">{item.productName}</span>
                                         <span className="checkout-item-qty">Qty: {item.quantity}</span>
                                     </div>
-                                    <span className="checkout-item-price">${item.subtotal.toFixed(2)}</span>
+                                    <span className="checkout-item-price">₹{item.subtotal.toFixed(2)}</span>
                                 </div>
                             ))}
                         </div>
@@ -127,13 +128,13 @@ export default function CheckoutPage({ onCartUpdate }) {
                     <div className="checkout-summary card">
                         <h3>Order Summary</h3>
                         <div className="summary-row"><span>Items</span><span>{cart.totalItems}</span></div>
-                        <div className="summary-row"><span>Subtotal</span><span>${cart.totalPrice.toFixed(2)}</span></div>
+                        <div className="summary-row"><span>Subtotal</span><span>₹{cart.totalPrice.toFixed(2)}</span></div>
                         <div className="summary-row"><span>Shipping</span><span className="free-shipping">FREE</span></div>
                         <div className="summary-row total-row">
-                            <span>Total</span><span>${cart.totalPrice.toFixed(2)}</span>
+                            <span>Total</span><span>₹{cart.totalPrice.toFixed(2)}</span>
                         </div>
                         <div className="summary-emissions">
-                            <span>🏭 Total Emissions</span>
+                            <span><FactoryIcon size={14} style={{ marginRight: '4px' }} /> Total Emissions</span>
                             <span>{cart.totalCarbonFootprint.toFixed(2)} kg CO₂</span>
                         </div>
                         <button className="btn btn-primary" style={{ width: '100%', marginTop: '20px' }}

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { orderAPI } from '../services/api';
+import { ClipboardIcon, PackageIcon, FactoryIcon } from '../components/Icons';
 import './OrdersPage.css';
 
 export default function OrdersPage() {
@@ -44,13 +45,13 @@ export default function OrdersPage() {
         <div className="page orders-page">
             <div className="container">
                 <div className="page-header">
-                    <h1>📋 Order History</h1>
+                    <h1><ClipboardIcon size={28} style={{ marginRight: '10px' }} /> Order History</h1>
                     <p>Track your purchases and their environmental impact</p>
                 </div>
 
                 {orders.length === 0 ? (
                     <div className="no-orders animate-in">
-                        <span style={{ fontSize: '3rem' }}>📦</span>
+                        <span style={{ fontSize: '3rem' }}><PackageIcon size={48} /></span>
                         <h2>No orders yet</h2>
                         <p>Your order history will appear here after your first purchase.</p>
                     </div>
@@ -71,14 +72,14 @@ export default function OrdersPage() {
                                     {order.items.map((item, j) => (
                                         <div key={j} className="order-item">
                                             <span>{item.productName} × {item.quantity}</span>
-                                            <span>${(item.priceAtPurchase * item.quantity).toFixed(2)}</span>
+                                            <span>₹{(item.priceAtPurchase * item.quantity).toFixed(2)}</span>
                                         </div>
                                     ))}
                                 </div>
                                 <div className="order-footer">
                                     <div className="order-footer-left">
-                                        <span className="order-total">Total: ${order.totalPrice.toFixed(2)}</span>
-                                        <span className="badge badge-carbon">🏭 {order.totalCarbonFootprint.toFixed(2)} kg CO₂</span>
+                                        <span className="order-total">Total: ₹{order.totalPrice.toFixed(2)}</span>
+                                        <span className="badge badge-carbon"><FactoryIcon size={12} style={{ marginRight: '3px' }} /> {order.totalCarbonFootprint.toFixed(2)} kg CO₂</span>
                                     </div>
                                     {order.status === 'CONFIRMED' && (
                                         <button

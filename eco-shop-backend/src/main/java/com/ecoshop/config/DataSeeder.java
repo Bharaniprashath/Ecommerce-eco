@@ -78,12 +78,6 @@ public class DataSeeder implements CommandLineRunner {
                 .category("Home").ecoRating(5).carbonFootprintKg(0.3).isEcoFriendly(true).sellerId(sellerId).stock(300).build());
 
         productRepository.save(Product.builder()
-                .name("Beeswax Food Wraps")
-                .description("Set of 3 reusable beeswax wraps replacing plastic cling film. Lasts up to 1 year with proper care. Compostable at end of life.")
-                .price(18.99).imageUrl("https://images.unsplash.com/photo-1611068645682-99c331f4e6eb?w=400")
-                .category("Home").ecoRating(5).carbonFootprintKg(0.5).isEcoFriendly(true).sellerId(sellerId).stock(180).build());
-
-        productRepository.save(Product.builder()
                 .name("Plastic Storage Containers (6-Pack)")
                 .description("Standard BPA-free plastic containers for food storage.")
                 .price(12.99).imageUrl("https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=400")
