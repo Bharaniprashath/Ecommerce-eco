@@ -33,194 +33,146 @@ const ScaleIcon = ({ size = 20, ...p }) => (
     </svg>
 );
 
-const CalculatorIcon = ({ size = 20, ...p }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24"
-        fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-        style={{ display: 'inline-block', verticalAlign: 'middle', flexShrink: 0 }} {...p}>
-        <rect width="16" height="20" x="4" y="2" rx="2" />
-        <line x1="8" x2="16" y1="6" y2="6" /><line x1="16" x2="16" y1="14" y2="18" />
-        <path d="M16 10h.01" /><path d="M12 10h.01" /><path d="M8 10h.01" />
-        <path d="M12 14h.01" /><path d="M8 14h.01" /><path d="M12 18h.01" /><path d="M8 18h.01" />
-    </svg>
-);
-
-/**
- * Determine the winner for a numeric field (lower is better by default).
- * Returns 'A', 'B', or 'tie'.
- */
-function getWinner(valA, valB, lowerIsBetter = true) {
-    if (valA === valB) return 'tie';
-    if (lowerIsBetter) return valA < valB ? 'A' : 'B';
-    return valA > valB ? 'A' : 'B';
-}
-
 export default function ProductComparison() {
-    const [products, setProducts] = useState([]);
-    const [idA, setIdA] = useState('');
-    const [idB, setIdB] = useState('');
-    const [productA, setProductA] = useState(null);
-    const [productB, setProductB] = useState(null);
+    const [compareListIds, setCompareListIds] = useState([]);
+    const [selectedIds, setSelectedIds] = useState([]);
+    const [allProducts, setAllProducts] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    /* ── Calculator state ── */
-    const [calcWeight, setCalcWeight] = useState('');
-    const [calcMaterial, setCalcMaterial] = useState('ORGANIC_COTTON');
-    const [calcResult, setCalcResult] = useState(null);
-    const [calcLoading, setCalcLoading] = useState(false);
-
-    const MATERIALS = [
-        { key: 'PLASTIC', label: 'Plastic', factor: 6.0 },
-        { key: 'ORGANIC_COTTON', label: 'Organic Cotton', factor: 2.3 },
-        { key: 'RECYCLED_STEEL', label: 'Recycled Steel', factor: 1.9 },
-        { key: 'BAMBOO', label: 'Bamboo', factor: 0.5 },
-        { key: 'WOOD', label: 'Wood', factor: 0.8 },
-    ];
-
     useEffect(() => {
+        const stored = JSON.parse(localStorage.getItem('compareList') || '[]');
+        setCompareListIds(stored);
+        
         productAPI.getAll({})
-            .then(res => setProducts(res.data))
+            .then(res => setAllProducts(res.data))
             .catch(() => {})
             .finally(() => setLoading(false));
     }, []);
 
-    useEffect(() => {
-        if (idA) {
-            productAPI.getById(idA)
-                .then(res => setProductA(res.data))
-                .catch(() => setProductA(null));
+    const toggleCompare = (id) => {
+        if (selectedIds.includes(id)) {
+            setSelectedIds(selectedIds.filter(x => x !== id));
         } else {
-            setProductA(null);
-        }
-    }, [idA]);
-
-    useEffect(() => {
-        if (idB) {
-            productAPI.getById(idB)
-                .then(res => setProductB(res.data))
-                .catch(() => setProductB(null));
-        } else {
-            setProductB(null);
-        }
-    }, [idB]);
-
-    const handleCalculate = async (e) => {
-        e.preventDefault();
-        if (!calcWeight) return;
-        setCalcLoading(true);
-        try {
-            const res = await fetch('/api/carbon/calculate', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-                },
-                body: JSON.stringify({
-                    weight: parseFloat(calcWeight),
-                    material: calcMaterial,
-                }),
-            });
-            const data = await res.json();
-            setCalcResult(data);
-        } catch (err) {
-            console.error('Calculation failed', err);
-        } finally {
-            setCalcLoading(false);
+            if (selectedIds.length >= 3) {
+                alert("You can only compare up to 3 products at a time.");
+                return;
+            }
+            // Ensure same category
+            const productToAdd = allProducts.find(p => p.id === id);
+            if (selectedIds.length > 0) {
+                const firstSelected = allProducts.find(p => p.id === selectedIds[0]);
+                if (firstSelected && productToAdd && firstSelected.category !== productToAdd.category) {
+                    alert(`You can only compare products in the same category (${firstSelected.category}).`);
+                    return;
+                }
+            }
+            setSelectedIds([...selectedIds, id]);
         }
     };
 
-    const ready = productA && productB;
+    const removeProduct = (id) => {
+        const updated = compareListIds.filter(x => x !== id);
+        setCompareListIds(updated);
+        localStorage.setItem('compareList', JSON.stringify(updated));
+        if (selectedIds.includes(id)) {
+            setSelectedIds(selectedIds.filter(x => x !== id));
+        }
+    };
 
-    const rows = ready ? [
-        {
-            label: 'Price',
-            icon: <RupeeIcon size={18} />,
-            valA: `₹${productA.price.toFixed(2)}`,
-            valB: `₹${productB.price.toFixed(2)}`,
-            winner: getWinner(productA.price, productB.price, true),
-        },
-        {
-            label: 'Material',
-            icon: <LayersIcon size={18} />,
-            valA: productA.material || productA.category,
-            valB: productB.material || productB.category,
-            winner: 'tie',
-        },
-        {
-            label: 'Carbon Score',
-            icon: <LeafIcon size={18} />,
-            valA: `${productA.carbonFootprintKg} kg CO₂`,
-            valB: `${productB.carbonFootprintKg} kg CO₂`,
-            winner: getWinner(productA.carbonFootprintKg, productB.carbonFootprintKg, true),
-            isCarbon: true,
-        },
-        {
-            label: 'Eco Rating',
-            icon: <StarIcon size={18} />,
-            valA: `${productA.ecoRating}/5`,
-            valB: `${productB.ecoRating}/5`,
-            winner: getWinner(productA.ecoRating, productB.ecoRating, false),
-        },
-        {
-            label: 'Stock',
-            icon: <FactoryIcon size={18} />,
-            valA: `${productA.stock} units`,
-            valB: `${productB.stock} units`,
-            winner: getWinner(productA.stock, productB.stock, false),
-        },
-    ] : [];
+    const clearCompareList = () => {
+        setCompareListIds([]);
+        setSelectedIds([]);
+        localStorage.removeItem('compareList');
+    };
 
-    // Determine the overall Green Winner (lowest carbon)
-    const greenWinner = ready
-        ? getWinner(productA.carbonFootprintKg, productB.carbonFootprintKg, true)
-        : 'tie';
+    const listProducts = compareListIds.map(id => allProducts.find(p => p.id === id)).filter(Boolean);
+    const activeProducts = selectedIds.map(id => allProducts.find(p => p.id === id)).filter(Boolean);
+    const ready = activeProducts.length > 1;
+
+    // Helper functions to identify winners
+    const getBestValue = (products, key, lowerIsBetter) => {
+        if (!products || products.length === 0) return null;
+        let best = products[0][key];
+        for (let i = 1; i < products.length; i++) {
+            if (lowerIsBetter) {
+                if (products[i][key] < best) best = products[i][key];
+            } else {
+                if (products[i][key] > best) best = products[i][key];
+            }
+        }
+        return best;
+    };
+
+    const bestCarbon = getBestValue(activeProducts, 'carbonFootprintKg', true);
+    const bestPrice = getBestValue(activeProducts, 'price', true);
+    const bestEco = getBestValue(activeProducts, 'ecoRating', false);
+    const bestStock = getBestValue(activeProducts, 'stock', false);
+
+    const greenWinnerName = activeProducts.find(p => p.carbonFootprintKg === bestCarbon)?.name || '';
 
     return (
         <div className="page comparison-page">
             <div className="container">
                 <div className="page-header">
-                    <h1><ScaleIcon size={28} /> Compare Products</h1>
-                    <p>Select two products to compare their eco credentials side by side</p>
+                    <h1><ScaleIcon size={28} style={{ marginRight: '10px' }} /> Compare Products</h1>
+                    <p>Select up to 3 products to compare their eco credentials side by side</p>
                 </div>
 
-                {/* ── Product Selectors ── */}
-                <div className="comparison-selector card" style={{ padding: '24px' }}>
-                    <div className="selector-col">
-                        <label>Product A</label>
-                        <select className="form-input" value={idA} onChange={e => setIdA(e.target.value)}>
-                            <option value="">-- Select product --</option>
-                            {products.filter(p => String(p.id) !== String(idB)).map(p => (
-                                <option key={p.id} value={p.id}>{p.name}</option>
-                            ))}
-                        </select>
+                {/* ── Compare List ── */}
+                <div className="comparison-selector card" style={{ padding: '24px', marginBottom: '24px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                        <h2 style={{ fontSize: '1.2rem', marginBottom: 0 }}>Your Comparison List</h2>
+                        {compareListIds.length > 0 && (
+                            <button className="btn btn-sm btn-danger" onClick={clearCompareList}>Clear List</button>
+                        )}
                     </div>
-                    <div className="selector-col">
-                        <label>Product B</label>
-                        <select className="form-input" value={idB} onChange={e => setIdB(e.target.value)}>
-                            <option value="">-- Select product --</option>
-                            {products.filter(p => String(p.id) !== String(idA)).map(p => (
-                                <option key={p.id} value={p.id}>{p.name}</option>
+                    
+                    {loading ? (
+                        <div className="spinner"></div>
+                    ) : listProducts.length === 0 ? (
+                        <p style={{ color: 'var(--gray-500)', fontStyle: 'italic' }}>
+                            You haven't added any products to compare yet. Go to a product page and click "Add to Compare".
+                        </p>
+                    ) : (
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
+                            {listProducts.map(p => (
+                                <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'var(--bg-elevated)', padding: '12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--glass-border)' }}>
+                                    <input 
+                                        type="checkbox" 
+                                        checked={selectedIds.includes(p.id)}
+                                        onChange={() => toggleCompare(p.id)}
+                                        style={{ width: '18px', height: '18px', cursor: 'pointer' }}
+                                    />
+                                    <div style={{ flex: 1 }}>
+                                        <strong>{p.name}</strong>
+                                        <div style={{ fontSize: '0.8rem', color: 'var(--gray-500)' }}>₹{p.price.toFixed(2)} &middot; {p.carbonFootprintKg} kg CO₂</div>
+                                    </div>
+                                    <button 
+                                        onClick={() => removeProduct(p.id)}
+                                        title="Remove from list"
+                                        style={{ background: 'transparent', color: 'var(--gray-500)', padding: '4px', cursor: 'pointer', transition: 'color 0.2s' }}>
+                                        &times;
+                                    </button>
+                                </div>
                             ))}
-                        </select>
-                    </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* ── Comparison Table ── */}
-                {loading ? (
-                    <div className="spinner"></div>
-                ) : !ready ? (
+                {!ready ? (
                     <div className="comparison-empty animate-in">
                         <ScaleIcon size={48} />
-                        <h2>Select two products above</h2>
-                        <p>Choose Product A and Product B to see a detailed comparison</p>
+                        <h2>Select at least two products</h2>
+                        <p>Check the boxes above to view a detailed comparison grid</p>
                     </div>
                 ) : (
-                    <div className="animate-in" style={{ marginTop: '24px' }}>
-                        {/* Green Winner Banner */}
-                        {greenWinner !== 'tie' && (
+                    <div className="animate-in" style={{ marginTop: '24px', overflowX: 'auto' }}>
+                        {bestCarbon && (
                             <div style={{ textAlign: 'center', marginBottom: '20px' }}>
                                 <span className="green-winner-badge">
                                     <LeafIcon size={16} />
-                                    Green Winner: {greenWinner === 'A' ? productA.name : productB.name}
+                                    Green Winner: {greenWinnerName}
                                 </span>
                             </div>
                         )}
@@ -229,79 +181,55 @@ export default function ProductComparison() {
                             <thead>
                                 <tr>
                                     <th>Attribute</th>
-                                    <th className="product-header">
-                                        <span className="product-header-name">{productA.name}</span>
-                                        <span className="product-header-category">{productA.category}</span>
-                                    </th>
-                                    <th className="product-header">
-                                        <span className="product-header-name">{productB.name}</span>
-                                        <span className="product-header-category">{productB.category}</span>
-                                    </th>
+                                    {activeProducts.map(p => (
+                                        <th key={p.id} className="product-header">
+                                            <span className="product-header-name">{p.name}</span>
+                                            <span className="product-header-category">{p.category}</span>
+                                        </th>
+                                    ))}
                                 </tr>
                             </thead>
                             <tbody>
-                                {rows.map((row, i) => (
-                                    <tr key={i} className={row.isCarbon ? 'green-winner-row' : ''}>
-                                        <td>{row.icon} {row.label}</td>
-                                        <td className={row.winner === 'A' ? 'winner' : ''}>{row.valA}</td>
-                                        <td className={row.winner === 'B' ? 'winner' : ''}>{row.valB}</td>
-                                    </tr>
-                                ))}
+                                <tr>
+                                    <td><RupeeIcon size={18} /> Price</td>
+                                    {activeProducts.map(p => (
+                                        <td key={p.id} className={p.price === bestPrice ? 'winner' : ''}>₹{p.price.toFixed(2)}</td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <td><LayersIcon size={18} /> Material</td>
+                                    {activeProducts.map(p => (
+                                        <td key={p.id}>{p.material || p.category}</td>
+                                    ))}
+                                </tr>
+                                <tr className="green-winner-row">
+                                    <td><LeafIcon size={18} /> Carbon Score</td>
+                                    {activeProducts.map(p => (
+                                        <td key={p.id} className={p.carbonFootprintKg === bestCarbon ? 'winner' : ''}>{p.carbonFootprintKg} kg CO₂</td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <td><StarIcon size={18} /> Eco Rating</td>
+                                    {activeProducts.map(p => (
+                                        <td key={p.id} className={p.ecoRating === bestEco ? 'winner' : ''}>{p.ecoRating}/5</td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <td><FactoryIcon size={18} /> Stock</td>
+                                    {activeProducts.map(p => (
+                                        <td key={p.id} className={p.stock === bestStock ? 'winner' : ''}>{p.stock} units</td>
+                                    ))}
+                                </tr>
                                 <tr>
                                     <td><LeafIcon size={18} /> Eco-Friendly</td>
-                                    <td className={productA.isEcoFriendly && !productB.isEcoFriendly ? 'winner' : ''}>
-                                        {productA.isEcoFriendly ? 'Yes' : 'No'}
-                                    </td>
-                                    <td className={productB.isEcoFriendly && !productA.isEcoFriendly ? 'winner' : ''}>
-                                        {productB.isEcoFriendly ? 'Yes' : 'No'}
-                                    </td>
+                                    {activeProducts.map(p => (
+                                        <td key={p.id} className={p.isEcoFriendly ? 'winner' : ''}>{p.isEcoFriendly ? 'Yes' : 'No'}</td>
+                                    ))}
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                 )}
-
-                {/* ── Carbon Footprint Calculator ── */}
-                <div className="calculator-panel card animate-in" style={{ marginTop: '40px', padding: '28px' }}>
-                    <h2><CalculatorIcon size={24} /> Carbon Footprint Calculator</h2>
-                    <p style={{ color: 'var(--gray-500)', marginBottom: '4px' }}>
-                        Calculate footprint using: <strong>C = (weight × emission factor) + 0.2</strong>
-                    </p>
-
-                    <form className="calculator-form" onSubmit={handleCalculate}>
-                        <div className="form-group">
-                            <label>Weight (kg)</label>
-                            <input className="form-input" type="number" step="0.1" min="0"
-                                placeholder="e.g. 0.5"
-                                value={calcWeight} onChange={e => setCalcWeight(e.target.value)} required />
-                        </div>
-                        <div className="form-group">
-                            <label>Material</label>
-                            <select className="form-input" value={calcMaterial} onChange={e => setCalcMaterial(e.target.value)}>
-                                {MATERIALS.map(m => (
-                                    <option key={m.key} value={m.key}>{m.label} (×{m.factor})</option>
-                                ))}
-                            </select>
-                        </div>
-                        <div className="form-group">
-                            <button type="submit" className="btn btn-primary" disabled={calcLoading} style={{ marginTop: '24px' }}>
-                                {calcLoading ? 'Calculating...' : 'Calculate'}
-                            </button>
-                        </div>
-                    </form>
-
-                    {calcResult && (
-                        <div className="calculator-result animate-in">
-                            <div>
-                                <div className="calculator-result-value">{calcResult.carbonScore}</div>
-                                <div className="calculator-result-unit">{calcResult.unit}</div>
-                            </div>
-                            <div style={{ fontSize: '0.85rem', color: 'var(--gray-500)' }}>
-                                Weight: {calcResult.weight} kg · Material: {calcResult.material}
-                            </div>
-                        </div>
-                    )}
-                </div>
             </div>
         </div>
     );

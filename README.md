@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🌿 EcoShop – Sustainable E-Commerce Platform
 
 EcoShop is a full-stack sustainable e-commerce web application engineered to integrate carbon footprint awareness into the online shopping experience.  
@@ -74,3 +75,6 @@ and go the port showing.
 ---
 
 
+=======
+# Ecommerce-eco
+>>>>>>> cd54fe30e1774fb3d298bab3b737a8906bd1198d

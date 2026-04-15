@@ -108,18 +108,30 @@ export default function ProductDetail({ onCartUpdate }) {
                             </div>
                         </div>
 
-                        {user ? (
-                            user.role === 'USER' ? (
-                                <div className="detail-actions">
-                                    <button className="btn btn-primary" onClick={handleAddToCart} disabled={addingToCart}>
-                                        {addingToCart ? 'Adding...' : <><CartIcon size={16} style={{ marginRight: '6px' }} /> Add to Cart</>}
-                                    </button>
-                                    {addedMsg && <span className="added-msg">{addedMsg}</span>}
-                                </div>
-                            ) : null
-                        ) : (
-                            <Link to="/login" className="btn btn-primary">Login to Purchase</Link>
-                        )}
+                        <div className="detail-actions" style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center' }}>
+                            {user ? (
+                                user.role === 'USER' ? (
+                                    <>
+                                        <button className="btn btn-primary" onClick={handleAddToCart} disabled={addingToCart}>
+                                            {addingToCart ? 'Adding...' : <><CartIcon size={16} style={{ marginRight: '6px' }} /> Add to Cart</>}
+                                        </button>
+                                        {addedMsg && <span className="added-msg">{addedMsg}</span>}
+                                    </>
+                                ) : null
+                            ) : (
+                                <Link to="/login" className="btn btn-primary">Login to Purchase</Link>
+                            )}
+                            <button className="btn btn-secondary" onClick={() => {
+                                let list = JSON.parse(localStorage.getItem('compareList') || '[]');
+                                if (!list.includes(product.id)) {
+                                    list.push(product.id);
+                                    localStorage.setItem('compareList', JSON.stringify(list));
+                                }
+                                alert('Added to comparison list! View it on the Compare page.');
+                            }}>
+                                Add to Compare
+                            </button>
+                        </div>
 
                         <div className="detail-meta">
                             <span>Stock: {product.stock} units</span>
